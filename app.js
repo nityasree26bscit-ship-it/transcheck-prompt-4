@@ -1,939 +1,627 @@
-(() => {
+(function () {
   "use strict";
 
-  /* ------------------------------------------------------------------------
-     Seed Data
-     ------------------------------------------------------------------------ */
-
-  const SERVICES = [
-    {
-      id: "certified",
-      title: "Certified Translation",
-      category: "certified",
-      tags: ["certified", "legal"],
-      badge: "Most Popular",
-      badgeStyle: "",
-      color: "blue",
-      pricePerPage: 24,
-      priceLabel: "From $24/page",
-      turnaround: "24 hrs",
-      description:
-        "Official USCIS, embassy, court, and university-accepted translations with a signed Certificate of Accuracy.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>`
-    },
-    {
-      id: "standard",
-      title: "Business & Standard",
-      category: "business",
-      tags: ["all"],
-      badge: "",
-      badgeStyle: "",
-      color: "teal",
-      pricePerPage: 18,
-      priceLabel: "From $0.10/word",
-      turnaround: "24–48 hrs",
-      description:
-        "Clear, natural translations for proposals, memos, emails, slide decks, and reports by native linguists.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`
-    },
-    {
-      id: "legal",
-      title: "Legal & Immigration",
-      category: "legal",
-      tags: ["legal", "certified"],
-      badge: "Specialist",
-      badgeStyle: "",
-      color: "violet",
-      pricePerPage: 28,
-      priceLabel: "From $28/page",
-      turnaround: "24–36 hrs",
-      description:
-        "Birth & marriage certificates, visas, affidavits, deeds, and contracts handled by legal translation experts.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg>`
-    },
-    {
-      id: "technical",
-      title: "Technical & Academic",
-      category: "technical",
-      tags: ["technical"],
-      badge: "",
-      badgeStyle: "",
-      color: "blue",
-      pricePerPage: 22,
-      priceLabel: "From $0.12/word",
-      turnaround: "2–3 days",
-      description:
-        "Research papers, transcripts, diplomas, engineering specs, and manuals with glossary consistency.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/></svg>`
-    },
-    {
-      id: "verify",
-      title: "Transcheck Verify",
-      category: "certified",
-      tags: ["certified", "technical"],
-      badge: "QA Audit",
-      badgeStyle: "verified",
-      color: "teal",
-      pricePerPage: 12,
-      priceLabel: "From $0.05/word",
-      turnaround: "12–24 hrs",
-      description:
-        "Bilingual proofreading and accuracy verification of existing translations with an official quality report.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m8.5 11 2 2 3.5-3.5"/></svg>`
-    },
-    {
-      id: "rush",
-      title: "Express Rush",
-      category: "fast",
-      tags: ["fast", "certified"],
-      badge: "Fastest",
-      badgeStyle: "fast",
-      color: "amber",
-      pricePerPage: 39,
-      priceLabel: "From $39/page",
-      turnaround: "4–8 hrs",
-      description:
-        "Priority queue with a dedicated senior translator and live milestone alerts for urgent deadlines.",
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
-    }
-  ];
-
-  const DOCUMENTS = [
-    {
-      id: "TC-4821",
-      name: "Employment_Contract_2026.pdf",
-      ext: "PDF",
-      extClass: "",
-      from: "EN",
-      to: "DE",
-      service: "Legal & Immigration",
-      status: "In Progress",
-      progress: 80,
-      updated: "Today, 1:40 PM"
-    },
-    {
-      id: "TC-4819",
-      name: "University_Transcript.pdf",
-      ext: "PDF",
-      extClass: "",
-      from: "FR",
-      to: "EN",
-      service: "Certified Translation",
-      status: "In Review",
-      progress: 92,
-      updated: "Yesterday"
-    },
-    {
-      id: "TC-4804",
-      name: "Birth_Certificate_Scan.jpg",
-      ext: "JPG",
-      extClass: "img",
-      from: "ES",
-      to: "EN",
-      service: "Certified Translation",
-      status: "Completed",
-      progress: 100,
-      updated: "Dec 26, 2026"
-    },
-    {
-      id: "TC-4798",
-      name: "Product_Manual_v3.docx",
-      ext: "DOC",
-      extClass: "docx",
-      from: "EN",
-      to: "JA",
-      service: "Technical & Academic",
-      status: "In Progress",
-      progress: 45,
-      updated: "Dec 25, 2026"
-    },
-    {
-      id: "TC-4790",
-      name: "Board_Summary_Q4.docx",
-      ext: "DOC",
-      extClass: "docx",
-      from: "EN",
-      to: "ES",
-      service: "Business & Standard",
-      status: "Completed",
-      progress: 100,
-      updated: "Dec 22, 2026"
-    },
-    {
-      id: "TC-4782",
-      name: "Marriage_Certificate.pdf",
-      ext: "PDF",
-      extClass: "",
-      from: "AR",
-      to: "EN",
-      service: "Express Rush",
-      status: "Completed",
-      progress: 100,
-      updated: "Dec 19, 2026"
-    }
-  ];
-
-  const VALID_CERTS = {
-    "TC-CERT-88412": {
-      doc: "Birth_Certificate_Scan.jpg (ES → EN)",
-      issued: "Dec 26, 2026",
-      signer: "Elena Morales, ATA #54820"
-    },
-    "TC-CERT-87905": {
-      doc: "Marriage_Certificate.pdf (AR → EN)",
-      issued: "Dec 19, 2026",
-      signer: "Tariq Al-Mansoor, ISO Reviewer"
-    }
+  const state = {
+    route: "home",
+    categoryGroup: "all",
+    searchQuery: "",
+    searchCategory: "all",
+    certFilter: "all",
+    speedFilter: "all",
+    activeDocId: null,
+    selectedSpeed: "standard"
   };
 
-  let activeServiceFilter = "all";
-  let activeDocFilter = "all";
-  let activeAllDocFilter = "all";
+  const categoryMap = new Map(window.CATEGORIES.map((c) => [c.id, c]));
 
-  /* ------------------------------------------------------------------------
-     Helpers
-     ------------------------------------------------------------------------ */
+  // Cached DOM references
+  const els = {
+    sidebar: document.getElementById("sidebar"),
+    sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+    mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+    sidebarClose: document.getElementById("sidebarClose"),
+    topbarSearchForm: document.getElementById("topbarSearchForm"),
+    topbarSearchInput: document.getElementById("topbarSearchInput"),
+    heroSearchForm: document.getElementById("heroSearchForm"),
+    heroSearchInput: document.getElementById("heroSearchInput"),
+    servicesGrid: document.getElementById("servicesGrid"),
+    homeCategoryGrid: document.getElementById("homeCategoryGrid"),
+    popularDocsList: document.getElementById("popularDocsList"),
+    categoriesGrid: document.getElementById("categoriesGrid"),
+    categoryGroupFilters: document.getElementById("categoryGroupFilters"),
+    mainSearchInput: document.getElementById("mainSearchInput"),
+    clearSearchBtn: document.getElementById("clearSearchBtn"),
+    searchCategoryChips: document.getElementById("searchCategoryChips"),
+    certFilter: document.getElementById("certFilter"),
+    speedFilter: document.getElementById("speedFilter"),
+    searchResultCount: document.getElementById("searchResultCount"),
+    searchResultsGrid: document.getElementById("searchResultsGrid"),
+    searchEmptyState: document.getElementById("searchEmptyState"),
+    resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+    navCategoryCount: document.getElementById("navCategoryCount"),
+    navDocCount: document.getElementById("navDocCount"),
+    homeTotalDocs: document.getElementById("homeTotalDocs"),
+    newTranslationBtn: document.getElementById("newTranslationBtn"),
+    openRequestFromSidebar: document.getElementById("openRequestFromSidebar"),
+    docModalBackdrop: document.getElementById("docModalBackdrop"),
+    modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalCancelBtn: document.getElementById("modalCancelBtn"),
+    modalRequestBtn: document.getElementById("modalRequestBtn"),
+    modalIcon: document.getElementById("modalIcon"),
+    modalCategory: document.getElementById("modalCategory"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalBody: document.getElementById("modalBody"),
+    modalPrice: document.getElementById("modalPrice"),
+    toast: document.getElementById("toast")
+  };
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  let toastTimer = null;
+
+  // Helpers
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function highlightMatch(text, query) {
+    const safe = escapeHtml(text);
+    const trimmed = query.trim();
+    if (!trimmed) return safe;
+
+    const terms = trimmed
+      .split(/\s+/)
+      .filter((t) => t.length >= 2)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+    if (!terms.length) return safe;
+    const regex = new RegExp(`(${terms.join("|")})`, "gi");
+    return safe.replace(regex, "<mark>$1</mark>");
+  }
+
+  function getDocCountByCategory(catId) {
+    return window.DOCUMENTS.filter((d) => d.categoryId === catId).length;
+  }
 
   function showToast(message) {
-    const container = $("#toast-container");
-    const el = document.createElement("div");
-    el.className = "toast";
-    el.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-      <span></span>
-    `;
-    el.querySelector("span").textContent = message;
-    container.appendChild(el);
-    setTimeout(() => {
-      el.style.opacity = "0";
-      el.style.transition = "opacity 0.25s ease";
-      setTimeout(() => el.remove(), 260);
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.hidden = true;
     }, 3200);
   }
 
-  function statusClass(status) {
-    if (status === "Completed") return "completed";
-    if (status === "In Review") return "review";
-    return "progress";
+  function closeSidebar() {
+    els.sidebar.classList.remove("open");
+    els.sidebarBackdrop.classList.remove("open");
   }
 
-  function serviceEta(id) {
-    const found = SERVICES.find((s) => s.id === id);
-    return found ? found.turnaround : "24 hrs";
+  function openSidebar() {
+    els.sidebar.classList.add("open");
+    els.sidebarBackdrop.classList.add("open");
   }
 
-  function servicePrice(id) {
-    const found = SERVICES.find((s) => s.id === id);
-    return found ? found.pricePerPage : 24;
-  }
+  // Navigation
+  function navigate(route, options = {}) {
+    state.route = route;
 
-  function langCode(name) {
-    const map = {
-      English: "EN",
-      Spanish: "ES",
-      French: "FR",
-      German: "DE",
-      Arabic: "AR",
-      Hindi: "HI",
-      Japanese: "JA",
-      Mandarin: "ZH"
-    };
-    return map[name] || name.slice(0, 2).toUpperCase();
-  }
-
-  /* ------------------------------------------------------------------------
-     Render Functions
-     ------------------------------------------------------------------------ */
-
-  function renderServiceCards(targetId, filter = "all") {
-    const grid = $(targetId);
-    if (!grid) return;
-
-    const list =
-      filter === "all"
-        ? SERVICES
-        : SERVICES.filter((s) => s.tags.includes(filter));
-
-    grid.innerHTML = list
-      .map(
-        (s) => `
-      <article class="service-card">
-        <div class="svc-top">
-          <div class="svc-icon ${s.color}" aria-hidden="true">${s.icon}</div>
-          ${s.badge ? `<span class="svc-badge ${s.badgeStyle}">${s.badge}</span>` : ""}
-        </div>
-        <h3>${s.title}</h3>
-        <p>${s.description}</p>
-        <div class="svc-meta">
-          <span>Turnaround: <strong>${s.turnaround}</strong></span>
-          <strong>${s.priceLabel}</strong>
-        </div>
-        <div class="svc-actions">
-          <button class="btn btn-primary" type="button" data-start-service="${s.id}">Start Order</button>
-          <button class="btn btn-secondary" type="button" data-quote-service="${s.id}">Details</button>
-        </div>
-      </article>`
-      )
-      .join("");
-
-    $$("[data-start-service]", grid).forEach((btn) => {
-      btn.addEventListener("click", () => openOrderModal(btn.dataset.startService));
+    document.querySelectorAll(".view").forEach((view) => {
+      view.classList.toggle("active", view.id === `view-${route}`);
     });
 
-    $$("[data-quote-service]", grid).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const s = SERVICES.find((item) => item.id === btn.dataset.quoteService);
-        showToast(`${s.title}: ${s.turnaround} turnaround, ${s.priceLabel}.`);
-      });
+    document.querySelectorAll(".nav-item[data-route]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.route === route);
     });
-  }
 
-  function renderRecentDocs() {
-    const tbody = $("#recent-docs-body");
-    const label = $("#docs-showing-label");
-    if (!tbody) return;
-
-    const list =
-      activeDocFilter === "all"
-        ? DOCUMENTS.slice(0, 5)
-        : DOCUMENTS.filter((d) => d.status === activeDocFilter);
-
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:26px;">No documents match this status.</td></tr>`;
-    } else {
-      tbody.innerHTML = list
-        .map(
-          (d) => `
-        <tr>
-          <td>
-            <div class="doc-cell">
-              <span class="doc-file-badge ${d.extClass}">${d.ext}</span>
-              <div>
-                <span class="doc-title">${d.name}</span>
-                <span class="doc-id">${d.id} · ${d.updated}</span>
-              </div>
-            </div>
-          </td>
-          <td><span class="lang-chip">${d.from} → ${d.to}</span></td>
-          <td>${d.service}</td>
-          <td>
-            <span class="status-badge ${statusClass(d.status)}">${d.status}</span>
-            ${
-              d.status !== "Completed"
-                ? `<div class="mini-progress" title="${d.progress}% complete"><span style="width:${d.progress}%"></span></div>`
-                : ""
-            }
-          </td>
-          <td class="align-right">
-            <button class="table-action-btn" type="button" data-doc-action="${d.status === "Completed" ? "download" : "track"}" data-doc-id="${d.id}">
-              ${d.status === "Completed" ? "Download" : "Track"}
-            </button>
-          </td>
-        </tr>`
-        )
-        .join("");
+    if (route === "search") {
+      if (typeof options.query === "string") {
+        state.searchQuery = options.query;
+      }
+      if (typeof options.category === "string") {
+        state.searchCategory = options.category;
+      }
+      if (typeof options.cert === "string") {
+        state.certFilter = options.cert;
+      }
+      if (typeof options.speed === "string") {
+        state.speedFilter = options.speed;
+      }
+      syncSearchInputs();
+      renderSearchCategoryChips();
+      renderSearchResults();
+      if (options.focusSearch) {
+        setTimeout(() => els.mainSearchInput.focus(), 40);
+      }
     }
 
-    label.textContent = `Showing ${list.length} ${list.length === 1 ? "document" : "documents"}`;
-    bindDocActionButtons(tbody);
-  }
-
-  function renderAllDocs() {
-    const tbody = $("#all-docs-body");
-    const countLabel = $("#all-docs-count");
-    if (!tbody) return;
-
-    const list =
-      activeAllDocFilter === "all"
-        ? DOCUMENTS
-        : DOCUMENTS.filter((d) => d.status === activeAllDocFilter);
-
-    tbody.innerHTML = list
-      .map(
-        (d) => `
-      <tr>
-        <td><code>${d.id}</code></td>
-        <td>
-          <div class="doc-cell">
-            <span class="doc-file-badge ${d.extClass}">${d.ext}</span>
-            <span class="doc-title">${d.name}</span>
-          </div>
-        </td>
-        <td><span class="lang-chip">${d.from} → ${d.to}</span></td>
-        <td>${d.service}</td>
-        <td>${d.updated}</td>
-        <td><span class="status-badge ${statusClass(d.status)}">${d.status}</span></td>
-        <td class="align-right">
-          <button class="table-action-btn" type="button" data-doc-action="${d.status === "Completed" ? "download" : "track"}" data-doc-id="${d.id}">
-            ${d.status === "Completed" ? "Download" : "Track"}
-          </button>
-        </td>
-      </tr>`
-      )
-      .join("");
-
-    countLabel.textContent = `${list.length} ${list.length === 1 ? "document" : "documents"}`;
-    bindDocActionButtons(tbody);
-  }
-
-  function bindDocActionButtons(scope) {
-    $$("[data-doc-action]", scope).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const doc = DOCUMENTS.find((d) => d.id === btn.dataset.docId);
-        if (!doc) return;
-        if (btn.dataset.docAction === "download") {
-          showToast(`Downloading certified copy of ${doc.name}...`);
-        } else {
-          openTrackModal(doc.id);
-        }
-      });
-    });
-  }
-
-  function updateKPIs() {
-    const active = DOCUMENTS.filter((d) => d.status !== "Completed").length;
-    const completed = DOCUMENTS.filter((d) => d.status === "Completed").length + 21;
-    $("#kpi-active").textContent = String(active);
-    $("#kpi-completed").textContent = String(completed);
-    $("#nav-doc-count").textContent = String(DOCUMENTS.length);
-  }
-
-  /* ------------------------------------------------------------------------
-     Navigation & Views
-     ------------------------------------------------------------------------ */
-
-  function navigate(viewName) {
-    $$(".page-view").forEach((v) => v.classList.remove("active"));
-    const target = $(`#view-${viewName}`);
-    if (target) target.classList.add("active");
-
-    $$(".nav-item").forEach((btn) => {
-      const isCurrent = btn.dataset.nav === viewName;
-      btn.classList.toggle("active", isCurrent);
-      if (isCurrent) {
-        btn.setAttribute("aria-current", "page");
-      } else {
-        btn.removeAttribute("aria-current");
-      }
-    });
+    if (route === "categories") {
+      renderCategories();
+    }
 
     closeSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function openSidebar() {
-    $("#sidebar").classList.add("open");
-    $("#sidebar-backdrop").classList.remove("hidden");
-    $("#menu-toggle").setAttribute("aria-expanded", "true");
+  function syncSearchInputs() {
+    els.mainSearchInput.value = state.searchQuery;
+    els.topbarSearchInput.value = state.searchQuery;
+    els.certFilter.value = state.certFilter;
+    els.speedFilter.value = state.speedFilter;
+    els.clearSearchBtn.hidden = !state.searchQuery.trim();
   }
 
-  function closeSidebar() {
-    $("#sidebar").classList.remove("open");
-    $("#sidebar-backdrop").classList.add("hidden");
-    $("#menu-toggle").setAttribute("aria-expanded", "false");
+  // Render Home Page
+  function renderHome() {
+    els.navCategoryCount.textContent = String(window.CATEGORIES.length);
+    els.navDocCount.textContent = String(window.DOCUMENTS.length);
+    els.homeTotalDocs.textContent = `${window.DOCUMENTS.length} Documents`;
+
+    els.servicesGrid.innerHTML = window.SERVICES.map(
+      (s) => `
+      <article class="service-card">
+        <div class="service-top">
+          <div class="stat-icon ${s.iconClass}">${window.ICONS[s.icon]}</div>
+          <span class="badge ${s.badgeClass}">${escapeHtml(s.badge)}</span>
+        </div>
+        <h3>${escapeHtml(s.title)}</h3>
+        <p>${escapeHtml(s.description)}</p>
+        <div class="service-footer">
+          <span>${escapeHtml(s.turnaround)}</span>
+          <span class="price-inline">${escapeHtml(s.price)}</span>
+        </div>
+        <button class="btn btn-secondary btn-sm full-width" type="button" data-service-filter="${escapeHtml(s.searchTerm)}">
+          View eligible documents
+        </button>
+      </article>`
+    ).join("");
+
+    // Show the 5 requested core categories + 1 extra for balanced 3x2 grid
+    const featured = window.CATEGORIES.slice(0, 6);
+    els.homeCategoryGrid.innerHTML = featured
+      .map((cat) => {
+        const count = getDocCountByCategory(cat.id);
+        return `
+        <button class="mini-cat-card" type="button" data-open-cat="${cat.id}">
+          <div class="mini-cat-icon ${cat.colorClass}">${window.ICONS[cat.icon]}</div>
+          <div>
+            <div class="mini-cat-title">${escapeHtml(cat.name)}</div>
+            <div class="mini-cat-count">${count} document${count === 1 ? "" : "s"}</div>
+          </div>
+        </button>`;
+      })
+      .join("");
+
+    const popularDocs = window.DOCUMENTS.filter((d) => d.popular).slice(0, 5);
+    els.popularDocsList.innerHTML = popularDocs
+      .map((doc) => {
+        const cat = categoryMap.get(doc.categoryId);
+        return `
+        <button class="popular-item" type="button" data-open-doc="${doc.id}">
+          <div>
+            <strong>${escapeHtml(doc.title)}</strong>
+            <span>${escapeHtml(cat ? cat.name : "")} · ${escapeHtml(doc.certification)}</span>
+          </div>
+          <span class="popular-price">$${doc.price}</span>
+        </button>`;
+      })
+      .join("");
   }
 
-  /* ------------------------------------------------------------------------
-     Global Live Search
-     ------------------------------------------------------------------------ */
+  // Render Document Categories Page
+  function renderCategories() {
+    const list =
+      state.categoryGroup === "all"
+        ? window.CATEGORIES
+        : window.CATEGORIES.filter((c) => c.group === state.categoryGroup);
 
-  function performSearch(rawQuery) {
-    const query = rawQuery.trim().toLowerCase();
-    const dropdown = $("#search-results");
-    const clearBtn = $("#search-clear");
-    const input = $("#global-search");
+    els.categoriesGrid.innerHTML = list
+      .map((cat) => {
+        const count = getDocCountByCategory(cat.id);
+        return `
+        <article class="category-card">
+          <div class="category-card-head">
+            <div class="category-icon-lg ${cat.colorClass}">${window.ICONS[cat.icon]}</div>
+            <span class="badge ${cat.badgeClass}">${count} docs</span>
+          </div>
+          <h3>${escapeHtml(cat.name)}</h3>
+          <p class="category-desc">${escapeHtml(cat.description)}</p>
+          <div class="category-examples">
+            ${cat.examples.map((ex) => `<span class="example-pill">${escapeHtml(ex)}</span>`).join("")}
+          </div>
+          <div class="category-meta">
+            <span>Turnaround: <strong>${escapeHtml(cat.turnaround)}</strong></span>
+            <span>From <strong>${escapeHtml(cat.startingPrice)}</strong></span>
+          </div>
+          <button class="btn btn-primary btn-sm full-width" type="button" data-open-cat="${cat.id}">
+            View ${escapeHtml(cat.name)}
+          </button>
+        </article>`;
+      })
+      .join("");
+  }
 
-    clearBtn.classList.toggle("hidden", query.length === 0);
+  // Render Search Category Filter Chips
+  function renderSearchCategoryChips() {
+    const allChip = `
+      <button class="search-chip ${state.searchCategory === "all" ? "active" : ""}" type="button" data-search-cat="all">
+        All (${window.DOCUMENTS.length})
+      </button>`;
 
-    if (!query) {
-      dropdown.classList.add("hidden");
-      input.setAttribute("aria-expanded", "false");
-      return;
-    }
+    const catChips = window.CATEGORIES.map((cat) => {
+      const count = getDocCountByCategory(cat.id);
+      const active = state.searchCategory === cat.id ? "active" : "";
+      return `
+      <button class="search-chip ${active}" type="button" data-search-cat="${cat.id}">
+        ${escapeHtml(cat.name)} (${count})
+      </button>`;
+    }).join("");
 
-    const matchedServices = SERVICES.filter(
-      (s) =>
-        s.title.toLowerCase().includes(query) ||
-        s.description.toLowerCase().includes(query) ||
-        s.turnaround.toLowerCase().includes(query)
-    );
+    els.searchCategoryChips.innerHTML = allChip + catChips;
+  }
 
-    const matchedDocs = DOCUMENTS.filter(
-      (d) =>
-        d.name.toLowerCase().includes(query) ||
-        d.id.toLowerCase().includes(query) ||
-        d.service.toLowerCase().includes(query) ||
-        `${d.from} ${d.to}`.toLowerCase().includes(query)
-    );
+  // Score and filter documents for quick, accurate search
+  function getFilteredDocuments() {
+    const rawQuery = state.searchQuery.trim().toLowerCase();
+    const terms = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
 
-    const quickItems = [
-      { title: "Upload New Document", sub: "Submit a file for translation", action: () => openOrderModal("certified") },
-      { title: "Track Order Status", sub: "Check progress by order ID", action: () => openTrackModal("") },
-      { title: "Verify Certificate", sub: "Validate a Transcheck certificate ID", action: () => navigate("verify") },
-      { title: "Billing & Pricing", sub: "Compare standard, certified, and rush rates", action: () => navigate("billing") }
-    ].filter(
-      (q) =>
-        q.title.toLowerCase().includes(query) ||
-        q.sub.toLowerCase().includes(query)
-    );
+    return window.DOCUMENTS.map((doc) => {
+      const cat = categoryMap.get(doc.categoryId);
+      if (state.searchCategory !== "all" && doc.categoryId !== state.searchCategory) return null;
+      if (state.certFilter !== "all" && doc.certification !== state.certFilter) return null;
+      if (state.speedFilter === "express" && !doc.expressAvailable) return null;
 
-    if (!matchedServices.length && !matchedDocs.length && !quickItems.length) {
-      dropdown.innerHTML = `<div class="sr-empty">No results found for "<strong></strong>". Try "certified", "TC-4821", or "Spanish".</div>`;
-      dropdown.querySelector("strong").textContent = rawQuery.trim();
-    } else {
-      let html = "";
-      if (matchedServices.length) {
-        html += `<div class="sr-group-label">Translation Services</div>`;
-        html += matchedServices
-          .map(
-            (s) => `
-          <button class="sr-item" type="button" data-sr-service="${s.id}">
-            <span>
-              <span class="sr-item-title">${s.title}</span>
-              <span class="sr-item-sub">${s.turnaround} · ${s.priceLabel}</span>
-            </span>
-            <span class="lang-chip">Order</span>
-          </button>`
-          )
-          .join("");
+      if (!terms.length) {
+        return { doc, cat, score: doc.popular ? 2 : 1 };
       }
-      if (matchedDocs.length) {
-        html += `<div class="sr-group-label">Documents</div>`;
-        html += matchedDocs
-          .map(
-            (d) => `
-          <button class="sr-item" type="button" data-sr-doc="${d.id}">
-            <span>
-              <span class="sr-item-title">${d.name}</span>
-              <span class="sr-item-sub">${d.id} · ${d.from} → ${d.to}</span>
-            </span>
-            <span class="status-badge ${statusClass(d.status)}">${d.status}</span>
-          </button>`
-          )
-          .join("");
+
+      const title = doc.title.toLowerCase();
+      const catName = cat ? cat.name.toLowerCase() : "";
+      const desc = doc.description.toLowerCase();
+      const cert = doc.certification.toLowerCase();
+      const keywords = doc.keywords.join(" ").toLowerCase();
+      const accepted = doc.acceptedBy.join(" ").toLowerCase();
+      const combined = `${title} ${catName} ${desc} ${cert} ${keywords} ${accepted}`;
+
+      // Every query token must match somewhere for accurate narrowing
+      let score = 0;
+      for (const term of terms) {
+        if (!combined.includes(term)) return null;
+        if (title === rawQuery) score += 20;
+        else if (title.startsWith(term)) score += 10;
+        else if (title.includes(term)) score += 7;
+        if (catName.includes(term)) score += 5;
+        if (keywords.includes(term)) score += 4;
+        if (desc.includes(term)) score += 2;
+        if (cert.includes(term) || accepted.includes(term)) score += 2;
       }
-      if (quickItems.length) {
-        html += `<div class="sr-group-label">Quick Options</div>`;
-        html += quickItems
-          .map(
-            (q, i) => `
-          <button class="sr-item" type="button" data-sr-quick="${i}">
-            <span>
-              <span class="sr-item-title">${q.title}</span>
-              <span class="sr-item-sub">${q.sub}</span>
-            </span>
-          </button>`
-          )
-          .join("");
-      }
-      dropdown.innerHTML = html;
 
-      $$("[data-sr-service]", dropdown).forEach((el) => {
-        el.addEventListener("click", () => {
-          dropdown.classList.add("hidden");
-          openOrderModal(el.dataset.srService);
-        });
-      });
-      $$("[data-sr-doc]", dropdown).forEach((el) => {
-        el.addEventListener("click", () => {
-          dropdown.classList.add("hidden");
-          openTrackModal(el.dataset.srDoc);
-        });
-      });
-      $$("[data-sr-quick]", dropdown).forEach((el) => {
-        el.addEventListener("click", () => {
-          dropdown.classList.add("hidden");
-          quickItems[Number(el.dataset.srQuick)].action();
-        });
-      });
-    }
-
-    dropdown.classList.remove("hidden");
-    input.setAttribute("aria-expanded", "true");
+      if (doc.popular) score += 1;
+      return { doc, cat, score };
+    })
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
   }
 
-  /* ------------------------------------------------------------------------
-     Quote Estimator
-     ------------------------------------------------------------------------ */
+  // Render Search Results
+  function renderSearchResults() {
+    const results = getFilteredDocuments();
+    const total = results.length;
+    const queryLabel = state.searchQuery.trim()
+      ? ` for "${state.searchQuery.trim()}"`
+      : "";
+    const catObj =
+      state.searchCategory !== "all" ? categoryMap.get(state.searchCategory) : null;
+    const catLabel = catObj ? ` in ${catObj.name}` : "";
 
-  function updateQuickQuote() {
-    const sel = $("#q-service");
-    const rate = Number(sel.value) || 24;
-    const eta = sel.options[sel.selectedIndex].dataset.eta || "24 hrs";
-    const pages = Math.max(1, Number($("#q-pages").value) || 1);
-    $("#q-total").textContent = `$${(rate * pages).toFixed(2)}`;
-    $("#q-eta").textContent = eta;
+    els.searchResultCount.textContent =
+      total === 1
+        ? `Showing 1 document${queryLabel}${catLabel}`
+        : `Showing ${total} documents${queryLabel}${catLabel}`;
+
+    els.searchEmptyState.hidden = total > 0;
+    els.searchResultsGrid.hidden = total === 0;
+
+    els.searchResultsGrid.innerHTML = results
+      .map(({ doc, cat }) => {
+        const iconClass = cat ? cat.colorClass : "icon-blue";
+        const badgeClass = cat ? cat.badgeClass : "badge-blue";
+        const iconSvg = cat ? window.ICONS[cat.icon] : window.ICONS.shield;
+
+        return `
+        <article class="result-card">
+          <div class="result-top">
+            <div class="result-icon ${iconClass}">${iconSvg}</div>
+            <div class="result-title-wrap">
+              <h3>${highlightMatch(doc.title, state.searchQuery)}</h3>
+              <span class="badge ${badgeClass}">${escapeHtml(cat ? cat.name : "")}</span>
+            </div>
+          </div>
+
+          <p class="result-desc">${highlightMatch(doc.description, state.searchQuery)}</p>
+
+          <div class="result-specs">
+            <span>Type: <strong>${escapeHtml(doc.certification)}</strong></span>
+            <span>Turnaround: <strong>${escapeHtml(doc.turnaround)}</strong></span>
+            <span>Accepted by: <strong>${escapeHtml(doc.acceptedBy.slice(0, 2).join(", "))}</strong></span>
+          </div>
+
+          <div class="result-footer">
+            <div>
+              <span class="price-inline">$${doc.price}</span>
+              <span style="font-size:12px;color:var(--text-muted)"> base fee</span>
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" data-open-doc="${doc.id}">
+              View Details
+            </button>
+          </div>
+        </article>`;
+      })
+      .join("");
   }
 
-  function updateModalQuote() {
-    const svc = $("#m-service").value;
-    const pages = Math.max(1, Number($("#m-pages").value) || 1);
-    const notary = $("#m-notary").checked ? 19 : 0;
-    const total = servicePrice(svc) * pages + notary;
-    $("#m-total").textContent = `$${total.toFixed(2)}`;
-    $("#m-eta").textContent = serviceEta(svc);
-  }
+  // Modal
+  function openDocModal(docId) {
+    const doc = window.DOCUMENTS.find((d) => d.id === docId);
+    if (!doc) return;
+    const cat = categoryMap.get(doc.categoryId);
 
-  /* ------------------------------------------------------------------------
-     Modals
-     ------------------------------------------------------------------------ */
+    state.activeDocId = doc.id;
+    state.selectedSpeed = "standard";
 
-  function openOrderModal(serviceId = "certified", prefill = {}) {
-    if (serviceId) $("#m-service").value = serviceId;
-    if (prefill.name) $("#m-doc-name").value = prefill.name;
-    if (prefill.from) $("#m-from").value = prefill.from;
-    if (prefill.to) $("#m-to").value = prefill.to;
-    if (prefill.pages) $("#m-pages").value = prefill.pages;
-    updateModalQuote();
-    $("#order-modal").classList.remove("hidden");
-    setTimeout(() => $("#m-doc-name").focus(), 40);
-  }
+    els.modalIcon.className = `modal-icon ${cat ? cat.colorClass : "icon-blue"}`;
+    els.modalIcon.innerHTML = cat ? window.ICONS[cat.icon] : window.ICONS.shield;
+    els.modalCategory.textContent = cat ? cat.name : "Public Document";
+    els.modalTitle.textContent = doc.title;
 
-  function openTrackModal(orderId = "") {
-    $("#track-input").value = orderId;
-    $("#track-result").classList.add("hidden");
-    $("#track-modal").classList.remove("hidden");
-    if (orderId) renderTrackLookup(orderId);
-    setTimeout(() => $("#track-input").focus(), 40);
-  }
-
-  function closeModal(id) {
-    $(`#${id}`).classList.add("hidden");
-  }
-
-  function renderTrackLookup(rawId) {
-    const id = rawId.trim().toUpperCase();
-    const box = $("#track-result");
-    const doc = DOCUMENTS.find((d) => d.id === id);
-
-    if (!doc) {
-      box.className = "track-result";
-      box.innerHTML = `No order found for <code>${id}</code>. Try <code>TC-4821</code>, <code>TC-4819</code>, or <code>TC-4804</code>.`;
-      box.classList.remove("hidden");
-      return;
-    }
-
-    box.className = "track-result";
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <strong>${doc.name}</strong>
-        <span class="status-badge ${statusClass(doc.status)}">${doc.status}</span>
+    els.modalBody.innerHTML = `
+      <p class="modal-desc">${escapeHtml(doc.description)}</p>
+      <div class="detail-grid">
+        <div class="detail-box">
+          <span>Certification Type</span>
+          <strong>${escapeHtml(doc.certification)} Translation</strong>
+        </div>
+        <div class="detail-box">
+          <span>Standard Turnaround</span>
+          <strong>${escapeHtml(doc.turnaround)}</strong>
+        </div>
+        <div class="detail-box" style="grid-column: 1 / -1">
+          <span>Commonly Accepted By</span>
+          <strong>${escapeHtml(doc.acceptedBy.join(" • "))}</strong>
+        </div>
       </div>
-      <div class="muted-sm">${doc.id} · ${doc.from} → ${doc.to} · ${doc.service}</div>
-      <div class="mini-progress" style="width:100%;height:7px;margin-top:10px;"><span style="width:${doc.progress}%"></span></div>
-      <div class="muted-sm" style="margin-top:6px;">Progress: <strong>${doc.progress}%</strong> · Last updated ${doc.updated}</div>
+
+      <div class="modal-option-group">
+        <div class="modal-option-label">Choose Delivery Speed</div>
+        <div class="option-toggle-row">
+          <button type="button" class="option-pill active" data-speed-opt="standard">
+            <strong>Standard Delivery</strong>
+            <span>${escapeHtml(doc.turnaround)} · $${doc.price}</span>
+          </button>
+          <button type="button" class="option-pill" data-speed-opt="express">
+            <strong>Express 24-Hour</strong>
+            <span>Priority QA · $${doc.price + 18}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-option-group">
+        <div class="modal-option-label">Submission Checklist</div>
+        <ul class="checklist">
+          ${doc.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+        </ul>
+      </div>
     `;
-    box.classList.remove("hidden");
+
+    els.modalPrice.textContent = `$${doc.price}`;
+    els.docModalBackdrop.hidden = false;
   }
 
-  /* ------------------------------------------------------------------------
-     Theme
-     ------------------------------------------------------------------------ */
-
-  function initTheme() {
-    const saved = localStorage.getItem("transcheck-theme");
-    const preferred =
-      saved ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", preferred);
+  function closeDocModal() {
+    els.docModalBackdrop.hidden = true;
+    state.activeDocId = null;
   }
 
-  function toggleTheme() {
-    const current = document.documentElement.getAttribute("data-theme");
-    const next = current === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("transcheck-theme", next);
-  }
-
-  /* ------------------------------------------------------------------------
-     Wire Events
-     ------------------------------------------------------------------------ */
-
+  // Event Listeners
   function bindEvents() {
-    // Sidebar navigation
-    $$("[data-nav]").forEach((el) => {
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigate(el.dataset.nav);
+    // Sidebar mobile controls
+    els.mobileMenuBtn.addEventListener("click", openSidebar);
+    els.sidebarClose.addEventListener("click", closeSidebar);
+    els.sidebarBackdrop.addEventListener("click", closeSidebar);
+
+    // Delegated clicks
+    document.addEventListener("click", (e) => {
+      const routeBtn = e.target.closest("[data-route]");
+      if (routeBtn) {
+        navigate(routeBtn.dataset.route, {
+          focusSearch: routeBtn.dataset.route === "search"
+        });
+        return;
+      }
+
+      const quickCat = e.target.closest("[data-quick-cat]");
+      if (quickCat) {
+        navigate("search", { category: quickCat.dataset.quickCat, query: "", cert: "all", speed: "all" });
+        return;
+      }
+
+      const openCat = e.target.closest("[data-open-cat]");
+      if (openCat) {
+        navigate("search", { category: openCat.dataset.openCat, query: "", cert: "all", speed: "all" });
+        return;
+      }
+
+      const searchTermBtn = e.target.closest("[data-search-term]");
+      if (searchTermBtn) {
+        navigate("search", {
+          query: searchTermBtn.dataset.searchTerm,
+          category: "all",
+          cert: "all",
+          speed: "all"
+        });
+        return;
+      }
+
+      const serviceBtn = e.target.closest("[data-service-filter]");
+      if (serviceBtn) {
+        const term = serviceBtn.dataset.serviceFilter;
+        if (term === "express") {
+          navigate("search", { query: "", category: "all", cert: "all", speed: "express" });
+        } else {
+          navigate("search", { query: "", category: "all", cert: term, speed: "all" });
+        }
+        return;
+      }
+
+      const searchCatChip = e.target.closest("[data-search-cat]");
+      if (searchCatChip) {
+        state.searchCategory = searchCatChip.dataset.searchCat;
+        renderSearchCategoryChips();
+        renderSearchResults();
+        return;
+      }
+
+      const openDoc = e.target.closest("[data-open-doc]");
+      if (openDoc) {
+        openDocModal(openDoc.dataset.openDoc);
+        return;
+      }
+
+      const speedOpt = e.target.closest("[data-speed-opt]");
+      if (speedOpt && state.activeDocId) {
+        const doc = window.DOCUMENTS.find((d) => d.id === state.activeDocId);
+        if (!doc) return;
+        state.selectedSpeed = speedOpt.dataset.speedOpt;
+        els.modalBody.querySelectorAll("[data-speed-opt]").forEach((btn) => {
+          btn.classList.toggle("active", btn === speedOpt);
+        });
+        const total = state.selectedSpeed === "express" ? doc.price + 18 : doc.price;
+        els.modalPrice.textContent = `$${total}`;
+      }
+    });
+
+    // Category group filter chips
+    els.categoryGroupFilters.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-group]");
+      if (!chip) return;
+      state.categoryGroup = chip.dataset.group;
+      els.categoryGroupFilters.querySelectorAll(".filter-chip").forEach((b) => {
+        b.classList.toggle("active", b === chip);
+      });
+      renderCategories();
+    });
+
+    // Topbar search
+    els.topbarSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      navigate("search", {
+        query: els.topbarSearchInput.value,
+        category: "all"
       });
     });
 
-    $("#menu-toggle").addEventListener("click", openSidebar);
-    $("#sidebar-close").addEventListener("click", closeSidebar);
-    $("#sidebar-backdrop").addEventListener("click", closeSidebar);
-
-    // Theme toggle
-    $("#theme-toggle").addEventListener("click", toggleTheme);
-
-    // Notifications popover
-    const notifBtn = $("#notif-btn");
-    const notifPanel = $("#notif-panel");
-    notifBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = notifPanel.classList.contains("hidden");
-      notifPanel.classList.toggle("hidden", !willOpen);
-      notifBtn.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    $("#mark-read-btn").addEventListener("click", () => {
-      $$(".notif-item.unread").forEach((li) => li.classList.remove("unread"));
-      $("#notif-dot").classList.add("hidden");
-      showToast("All notifications marked as read.");
-    });
-
-    // Global search
-    const searchInput = $("#global-search");
-    searchInput.addEventListener("input", () => performSearch(searchInput.value));
-    searchInput.addEventListener("focus", () => {
-      if (searchInput.value.trim()) performSearch(searchInput.value);
-    });
-    $("#search-clear").addEventListener("click", () => {
-      searchInput.value = "";
-      performSearch("");
-      searchInput.focus();
-    });
-
-    // Keyboard shortcuts
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        searchInput.focus();
+    els.topbarSearchInput.addEventListener("input", () => {
+      if (state.route === "search") {
+        state.searchQuery = els.topbarSearchInput.value;
+        els.mainSearchInput.value = state.searchQuery;
+        els.clearSearchBtn.hidden = !state.searchQuery.trim();
+        renderSearchResults();
       }
-      if (e.key === "Escape") {
-        $("#search-results").classList.add("hidden");
-        notifPanel.classList.add("hidden");
-        closeModal("order-modal");
-        closeModal("track-modal");
+    });
+
+    // Hero search
+    els.heroSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      navigate("search", {
+        query: els.heroSearchInput.value,
+        category: "all",
+        cert: "all",
+        speed: "all"
+      });
+    });
+
+    // Main search input (instant results)
+    els.mainSearchInput.addEventListener("input", () => {
+      state.searchQuery = els.mainSearchInput.value;
+      els.topbarSearchInput.value = state.searchQuery;
+      els.clearSearchBtn.hidden = !state.searchQuery.trim();
+      renderSearchResults();
+    });
+
+    els.clearSearchBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      syncSearchInputs();
+      renderSearchResults();
+      els.mainSearchInput.focus();
+    });
+
+    els.certFilter.addEventListener("change", () => {
+      state.certFilter = els.certFilter.value;
+      renderSearchResults();
+    });
+
+    els.speedFilter.addEventListener("change", () => {
+      state.speedFilter = els.speedFilter.value;
+      renderSearchResults();
+    });
+
+    els.resetFiltersBtn.addEventListener("click", () => {
+      state.searchQuery = "";
+      state.searchCategory = "all";
+      state.certFilter = "all";
+      state.speedFilter = "all";
+      syncSearchInputs();
+      renderSearchCategoryChips();
+      renderSearchResults();
+    });
+
+    // New translation CTA buttons
+    const jumpToSearch = () => {
+      navigate("search", { focusSearch: true });
+      showToast("Select a document to start your translation request.");
+    };
+    els.newTranslationBtn.addEventListener("click", jumpToSearch);
+    els.openRequestFromSidebar.addEventListener("click", jumpToSearch);
+
+    // Modal controls
+    els.modalCloseBtn.addEventListener("click", closeDocModal);
+    els.modalCancelBtn.addEventListener("click", closeDocModal);
+    els.docModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.docModalBackdrop) closeDocModal();
+    });
+
+    els.modalRequestBtn.addEventListener("click", () => {
+      const doc = window.DOCUMENTS.find((d) => d.id === state.activeDocId);
+      if (!doc) return;
+      const speedLabel = state.selectedSpeed === "express" ? "Express 24-Hour" : "Standard";
+      closeDocModal();
+      showToast(`Started ${speedLabel} translation request for "${doc.title}".`);
+    });
+
+    // Keyboard shortcuts: "/" focuses search, "Escape" closes modal
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        if (state.route === "search") {
+          els.mainSearchInput.focus();
+        } else {
+          els.topbarSearchInput.focus();
+        }
+      } else if (e.key === "Escape") {
+        if (!els.docModalBackdrop.hidden) closeDocModal();
         closeSidebar();
       }
     });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrapper")) {
-        $("#search-results").classList.add("hidden");
-      }
-      if (!e.target.closest(".notif-wrap")) {
-        notifPanel.classList.add("hidden");
-      }
-    });
-
-    // Service category filter pills
-    $$("[data-service-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeServiceFilter = btn.dataset.serviceFilter;
-        $$("[data-service-filter]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-          b.setAttribute("aria-selected", String(b === btn));
-        });
-        renderServiceCards("#services-grid", activeServiceFilter);
-      });
-    });
-
-    // Recent doc status filter tabs
-    $$("[data-doc-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeDocFilter = btn.dataset.docFilter;
-        $$("[data-doc-filter]").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-          b.setAttribute("aria-selected", String(b === btn));
-        });
-        renderRecentDocs();
-      });
-    });
-
-    // All documents view status tabs
-    $$("[data-all-doc-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeAllDocFilter = btn.dataset.allDocFilter;
-        $$("[data-all-doc-filter]").forEach((b) => b.classList.toggle("active", b === btn));
-        renderAllDocs();
-      });
-    });
-
-    // Buttons that open modals or scroll
-    $("#sidebar-new-order").addEventListener("click", () => openOrderModal("certified"));
-    $("#topbar-upload-btn").addEventListener("click", () => openOrderModal("certified"));
-
-    $$("[data-action='open-order']").forEach((btn) => {
-      btn.addEventListener("click", () => openOrderModal(btn.dataset.service || "certified"));
-    });
-    $$("[data-action='open-track']").forEach((btn) => {
-      btn.addEventListener("click", () => openTrackModal(""));
-    });
-    $$("[data-action='scroll-quote']").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $("#quote-panel").scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-    });
-
-    // Important options rows
-    $$("[data-option]").forEach((row) => {
-      row.addEventListener("click", () => {
-        if (row.dataset.navShortcut) {
-          navigate(row.dataset.navShortcut);
-          return;
-        }
-        showToast(`${row.dataset.option} can be enabled during checkout.`);
-      });
-    });
-
-    // Quick dropzone
-    const dropzone = $("#quick-dropzone");
-    const fileInput = $("#quick-file-input");
-    const dropLabel = $("#dropzone-label");
-
-    function handleFileSelect(file) {
-      if (!file) return;
-      dropLabel.innerHTML = `Selected: <strong></strong>`;
-      dropLabel.querySelector("strong").textContent = file.name;
-      showToast(`Ready to quote "${file.name}".`);
-    }
-
-    fileInput.addEventListener("change", () => handleFileSelect(fileInput.files[0]));
-    ["dragenter", "dragover"].forEach((evt) =>
-      dropzone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        dropzone.classList.add("dragover");
-      })
-    );
-    ["dragleave", "drop"].forEach((evt) =>
-      dropzone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        dropzone.classList.remove("dragover");
-      })
-    );
-    dropzone.addEventListener("drop", (e) => {
-      handleFileSelect(e.dataTransfer.files[0]);
-    });
-
-    // Quick Quote form
-    ["#q-service", "#q-pages"].forEach((sel) => {
-      $(sel).addEventListener("input", updateQuickQuote);
-      $(sel).addEventListener("change", updateQuickQuote);
-    });
-    $("#quote-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const idx = $("#q-service").selectedIndex;
-      const map = ["certified", "standard", "legal", "rush"];
-      const file = fileInput.files[0];
-      openOrderModal(map[idx] || "certified", {
-        name: file ? file.name : "",
-        from: $("#q-from").value,
-        to: $("#q-to").value,
-        pages: $("#q-pages").value
-      });
-    });
-
-    // Order modal form
-    ["#m-service", "#m-pages", "#m-notary"].forEach((sel) => {
-      $(sel).addEventListener("input", updateModalQuote);
-      $(sel).addEventListener("change", updateModalQuote);
-    });
-
-    $("#order-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = $("#m-doc-name").value.trim();
-      const svcId = $("#m-service").value;
-      const svc = SERVICES.find((s) => s.id === svcId);
-      const extMatch = name.split(".").pop();
-      const ext = extMatch && extMatch.length <= 4 ? extMatch.toUpperCase() : "PDF";
-      const newId = `TC-${4822 + DOCUMENTS.length}`;
-
-      DOCUMENTS.unshift({
-        id: newId,
-        name,
-        ext: ext === "DOCX" ? "DOC" : ext,
-        extClass: ext === "DOCX" || ext === "DOC" ? "docx" : ext === "JPG" || ext === "PNG" ? "img" : "",
-        from: langCode($("#m-from").value),
-        to: langCode($("#m-to").value),
-        service: svc ? svc.title : "Certified Translation",
-        status: "In Progress",
-        progress: 12,
-        updated: "Just now"
-      });
-
-      renderRecentDocs();
-      renderAllDocs();
-      updateKPIs();
-      closeModal("order-modal");
-      e.target.reset();
-      showToast(`Order ${newId} submitted! Translator assignment in progress.`);
-    });
-
-    // Track modal form
-    $("#track-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      renderTrackLookup($("#track-input").value);
-    });
-
-    // Modal close buttons & backdrops
-    $$("[data-close-modal]").forEach((el) => {
-      el.addEventListener("click", () => closeModal(el.dataset.closeModal));
-    });
-
-    // Verify certificate form
-    $("#verify-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const code = $("#verify-input").value.trim().toUpperCase();
-      const box = $("#verify-result");
-      const found = VALID_CERTS[code];
-      if (found) {
-        box.className = "verify-result ok";
-        box.innerHTML = `<strong>✓ Valid Certificate (${code})</strong><br/>Document: ${found.doc}<br/>Issued: ${found.issued} · Signed by ${found.signer}`;
-      } else {
-        box.className = "verify-result err";
-        box.innerHTML = `Certificate <code>${code || "—"}</code> was not found. Try <code>TC-CERT-88412</code>.`;
-      }
-      box.classList.remove("hidden");
-    });
-
-    // Add glossary term demo
-    $("#add-term-btn").addEventListener("click", () => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>Visa Application</strong></td>
-        <td>Solicitud de Visa</td>
-        <td><span class="lang-chip">ES</span></td>
-        <td>Immigration</td>
-      `;
-      $("#glossary-body").prepend(tr);
-      showToast('Added sample term "Visa Application" to your glossary.');
-    });
-
-    // Support form
-    $("#support-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      e.target.reset();
-      showToast("Message sent! A coordinator will reply within 15 minutes.");
-    });
-
-    // Interface locale switch notice
-    $("#ui-locale").addEventListener("change", (e) => {
-      showToast(`Interface language preference saved (${e.target.value}).`);
-    });
-
-    // Account settings button
-    $("#btn-account-menu").addEventListener("click", () => {
-      showToast("Workspace settings opened for Nithya Nair.");
-    });
   }
 
-  /* ------------------------------------------------------------------------
-     Init
-     ------------------------------------------------------------------------ */
-
-  initTheme();
-  renderServiceCards("#services-grid", activeServiceFilter);
-  renderServiceCards("#services-grid-full", "all");
-  renderRecentDocs();
-  renderAllDocs();
-  updateKPIs();
-  updateQuickQuote();
-  updateModalQuote();
+  // Initialize
+  renderHome();
+  renderCategories();
+  renderSearchCategoryChips();
+  renderSearchResults();
   bindEvents();
 })();
